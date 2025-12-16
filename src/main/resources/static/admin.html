@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ панель - BoardBooker</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/button.css">
+    <link rel="stylesheet" href="css/input.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/card.css">
+    <link rel="stylesheet" href="css/modal.css">
+    <link rel="stylesheet" href="css/grid.css">
+    <style>
+        .admin-page {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: calc(100vh - 80px);
+        }
+
+        .admin-sidebar {
+            background-color: var(--white);
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .admin-sidebar__title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .admin-sidebar__menu {
+            list-style: none;
+        }
+
+        .admin-sidebar__item {
+            margin-bottom: 8px;
+        }
+
+        .admin-sidebar__link {
+            display: block;
+            padding: 12px 16px;
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background-color 0.3s ease;
+        }
+
+        .admin-sidebar__link:hover {
+            background-color: var(--bg-color);
+        }
+
+        .admin-sidebar__link--active {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .admin-content {
+            padding: 24px 20px;
+            width: 100%;
+            box-sizing: border-box;
+            overflow-x: auto;
+        }
+
+        .admin-content__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .admin-content__title {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .table th,
+        .table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table th {
+            background-color: var(--bg-color);
+            font-weight: 600;
+        }
+
+        .table tr:hover {
+            background-color: var(--bg-color);
+        }
+
+        @media (max-width: 768px) {
+            .admin-page {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-sidebar {
+                order: 2;
+            }
+
+            .admin-content {
+                order: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header__container">
+            <a href="/index.html" class="header__logo">BoardBooker</a>
+            <button class="header__menu-toggle" id="menuToggle">☰</button>
+            <nav class="header__nav" id="headerNav">
+                <a href="/index.html" class="header__link">Мероприятия</a>
+                <a href="/admin.html" class="header__link header__link--active" id="adminLink">Админ панель</a>
+                <div class="header__user hidden" id="userMenu">
+                    <button class="header__usericon">
+                        <span class="header__user-icon">👤</span>
+                        <span class="header__user-name" id="userName"></span>
+                    </button>
+                    <button class="button button--small" onclick="headerManager.logout()">Выход</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div class="admin-page">
+        <aside class="admin-sidebar">
+            <h2 class="admin-sidebar__title">Админ панель</h2>
+            <ul class="admin-sidebar__menu">
+                <li class="admin-sidebar__item">
+                    <a href="?page=events" class="admin-sidebar__link" data-page="events">Мероприятия</a>
+                </li>
+                <li class="admin-sidebar__item">
+                    <a href="?page=games" class="admin-sidebar__link" data-page="games">Игры</a>
+                </li>
+                <li class="admin-sidebar__item">
+                    <a href="?page=categories" class="admin-sidebar__link" data-page="categories">Категории</a>
+                </li>
+                <li class="admin-sidebar__item">
+                    <a href="?page=rooms" class="admin-sidebar__link" data-page="rooms">Помещения</a>
+                </li>
+                <li class="admin-sidebar__item">
+                    <a href="?page=users" class="admin-sidebar__link" data-page="users">Пользователи</a>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="admin-content">
+            <div id="adminContent">
+                <h2 class="admin-content__title">Выберите раздел</h2>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/header.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/admin-forms.js"></script>
+    <script>
+        // Проверка прав доступа (асинхронно)
+        (async () => {
+            const isAuth = authManager.isAuthenticated();
+            if (!isAuth) {
+                alert('Доступ запрещен. Необходима авторизация.');
+                window.location.href = '/login.html';
+                return;
+            }
+
+            // Ждем загрузки информации о пользователе
+            await authManager.checkAuth();
+            const isAdmin = authManager.isAdmin();
+            
+            if (!isAdmin) {
+                alert('Доступ запрещен. Требуются права администратора.');
+                window.location.href = '/index.html';
+                return;
+            }
+
+            // Инициализация админ панели
+            const urlParams = new URLSearchParams(window.location.search);
+            const page = urlParams.get('page') || 'events';
+            await adminManager.loadPage(page);
+
+            // Обновление активной ссылки
+            document.querySelectorAll('.admin-sidebar__link').forEach(link => {
+                if (link.dataset.page === page) {
+                    link.classList.add('admin-sidebar__link--active');
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
+

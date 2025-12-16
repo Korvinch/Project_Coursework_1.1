@@ -1,0 +1,43 @@
+/* Блок: sidebar */
+.sidebar {
+    background-color: var(--white);
+    padding: 24px;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+}
+
+/* Элемент: sidebar__title */
+.sidebar__title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: var(--text-color);
+}
+
+/* Элемент: sidebar__section */
+.sidebar__section {
+    margin-bottom: 24px;
+}
+
+.sidebar__section:last-child {
+    margin-bottom: 0;
+}
+
+/* Элемент: sidebar__label */
+.sidebar__label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: var(--text-color);
+}
+
+/* Элемент: sidebar__filter */
+.sidebar__filter {
+    margin-bottom: 16px;
+}
+
+.sidebar__filter:last-child {
+    margin-bottom: 0;
+}
+

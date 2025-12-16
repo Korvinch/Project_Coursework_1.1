@@ -1,0 +1,16 @@
+/* Дополнительные стили для админ панели */
+.admin-form {
+    max-width: 600px;
+}
+
+.admin-form__field {
+    margin-bottom: 20px;
+}
+
+.admin-form__actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 24px;
+}
+

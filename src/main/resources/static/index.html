@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мероприятия - BoardBooker</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/button.css">
+    <link rel="stylesheet" href="css/input.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/search.css">
+    <link rel="stylesheet" href="css/card.css">
+    <link rel="stylesheet" href="css/grid.css">
+    <style>
+        .main-content {
+            padding: 24px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state__icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 32px;
+        }
+
+        .pagination__button {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            background: var(--white);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pagination__button:hover:not(:disabled) {
+            background: var(--primary-color);
+            color: var(--white);
+            border-color: var(--primary-color);
+        }
+
+        .pagination__button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination__button--active {
+            background: var(--primary-color);
+            color: var(--white);
+            border-color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header__container">
+            <a href="/index.html" class="header__logo">BoardBooker</a>
+            <button class="header__menu-toggle" id="menuToggle">☰</button>
+            <nav class="header__nav" id="headerNav">
+                <a href="/index.html" class="header__link header__link--active">Мероприятия</a>
+                <a href="/login.html" class="header__link hidden" id="loginLink">Вход</a>
+                <a href="/admin.html" class="header__link hidden" id="adminLink">Админ панель</a>
+                <div class="header__user hidden" id="userMenu">
+                    <button class="header__usericon">
+                        <span class="header__user-icon">👤</span>
+                        <span class="header__user-name" id="userName"></span>
+                    </button>
+                    <button class="button button--small" onclick="headerManager.logout()">Выход</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div class="main-content">
+        <div class="layout">
+            <aside class="layout__sidebar sidebar">
+                <h2 class="sidebar__title">Фильтры</h2>
+                
+                <div class="sidebar__section">
+                    <label class="sidebar__label">Поиск</label>
+                    <div class="search">
+                        <input type="text" class="input search__input" id="searchInput" placeholder="Название мероприятия...">
+                        <span class="search__icon">🔍</span>
+                    </div>
+                </div>
+
+                <div class="sidebar__section">
+                    <label class="sidebar__label" for="gameFilter">Игра</label>
+                    <select class="select" id="gameFilter">
+                        <option value="">Все игры</option>
+                    </select>
+                </div>
+
+                <div class="sidebar__section">
+                    <label class="sidebar__label" for="roomFilter">Помещение</label>
+                    <select class="select" id="roomFilter">
+                        <option value="">Все помещения</option>
+                    </select>
+                </div>
+
+                <div class="sidebar__section">
+                    <label class="sidebar__label" for="statusFilter">Статус</label>
+                    <select class="select" id="statusFilter">
+                        <option value="">Все статусы</option>
+                        <option value="OPEN">Открыто</option>
+                        <option value="CLOSED">Закрыто</option>
+                        <option value="CANCELLED">Отменено</option>
+                    </select>
+                </div>
+
+                <div class="sidebar__section">
+                    <label class="sidebar__label" for="dateFrom">Дата от</label>
+                    <input type="datetime-local" class="input" id="dateFrom">
+                </div>
+
+                <div class="sidebar__section">
+                    <label class="sidebar__label" for="dateTo">Дата до</label>
+                    <input type="datetime-local" class="input" id="dateTo">
+                </div>
+
+                <button class="button button--full" onclick="eventManager.applyFilters()">Применить фильтры</button>
+                <button class="button button--outline button--full mt-2" onclick="eventManager.resetFilters()">Сбросить</button>
+            </aside>
+
+            <main class="layout__main">
+                <div id="eventsContainer" class="events-grid">
+                    <!-- События будут загружены здесь -->
+                </div>
+
+                <div id="emptyState" class="empty-state hidden">
+                    <div class="empty-state__icon">📅</div>
+                    <h3>Мероприятия не найдены</h3>
+                    <p>Попробуйте изменить параметры поиска</p>
+                </div>
+
+                <div class="pagination" id="pagination"></div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/header.js"></script>
+    <script src="js/events.js"></script>
+    <script>
+        // Проверка авторизации
+        if (!authManager.isAuthenticated()) {
+            // Разрешаем просмотр, но ограничиваем функционал
+        }
+    </script>
+</body>
+</html>

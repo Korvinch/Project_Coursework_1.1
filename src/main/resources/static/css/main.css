@@ -1,0 +1,12 @@
+/* Главный файл стилей - подключает все модули БЭМ */
+@import url('common.css');
+@import url('button.css');
+@import url('input.css');
+@import url('header.css');
+@import url('sidebar.css');
+@import url('search.css');
+@import url('card.css');
+@import url('modal.css');
+@import url('grid.css');
+@import url('admin.css');
+

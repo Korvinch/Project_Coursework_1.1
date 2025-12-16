@@ -1,0 +1,21 @@
+/* Блок: search */
+.search {
+    position: relative;
+    margin-bottom: 24px;
+}
+
+/* Элемент: search__input */
+.search__input {
+    padding-right: 48px;
+}
+
+/* Элемент: search__icon */
+.search__icon {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-light);
+    pointer-events: none;
+}
+

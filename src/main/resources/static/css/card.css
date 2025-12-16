@@ -1,0 +1,107 @@
+/* Блок: card */
+.card {
+    background-color: var(--white);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    padding: 24px;
+    transition: box-shadow 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: var(--shadow-hover);
+}
+
+/* Элемент: card__header */
+
+.card__header {
+    display: flex;
+    justify-content: space-between; /* Разносит блоки по краям */
+    align-items: center; /* Вертикальное выравнивание */
+    margin-bottom: 16px;
+    gap: 12px;
+}
+
+
+/* Элемент: card__title */
+.card__title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-color);
+    margin-bottom: 8px;
+}
+
+/* Элемент: card__subtitle */
+.card__subtitle {
+    font-size: 14px;
+    color: var(--text-light);
+}
+
+/* Элемент: card__body */
+.card__body {
+    margin-bottom: 16px;
+}
+
+/* Элемент: card__footer */
+.card__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Блок: event-card */
+.event-card {
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+.event-card__header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* расстояние между возрастом и статусом */
+}
+
+.event-card__age {
+    font-size: 13px;
+    color: #9aa0a6; /* тускло-серый */
+    font-weight: 500;
+}
+
+.event-card__info {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+
+.event-card__info-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--text-light);
+}
+
+.event-card__status {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.event-card__status--open {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.event-card__status--closed {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.event-card__status--cancelled {
+    background-color: #fff3cd;
+    color: #856404;
+}
+

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мероприятие - BoardBooker</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/button.css">
+    <link rel="stylesheet" href="css/input.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/card.css">
+    <link rel="stylesheet" href="css/modal.css">
+    <style>
+        .event-page {
+            padding: 24px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .event-header {
+            margin-bottom: 32px;
+        }
+
+        .event-header__back {
+            margin-bottom: 16px;
+        }
+
+        .event-header__title {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .event-header__meta {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            color: var(--text-light);
+            margin-bottom: 16px;
+        }
+
+        .event-header__status {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .event-header__status--open {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .event-header__status--closed {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .event-details {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 768px) {
+            .event-details {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .event-info__section {
+            margin-bottom: 24px;
+        }
+
+        .event-info__label {
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .event-info__value {
+            font-size: 18px;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .registrations-list {
+            margin-top: 24px;
+        }
+
+        .registrations-list__item {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .registrations-list__item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header__container">
+            <a href="/index.html" class="header__logo">BoardBooker</a>
+            <button class="header__menu-toggle" id="menuToggle">☰</button>
+            <nav class="header__nav" id="headerNav">
+                <a href="/index.html" class="header__link header__link--active">Мероприятия</a>
+                <a href="/login.html" class="header__link hidden" id="loginLink">Вход</a>
+                <a href="/admin.html" class="header__link hidden" id="adminLink">Админ панель</a>
+                <div class="header__user hidden" id="userMenu">
+                    <button class="header__usericon">
+                        <span class="header__user-icon">👤</span>
+                        <span class="header__user-name" id="userName"></span>
+                    </button>
+                    <button class="button button--small" onclick="headerManager.logout()">Выход</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div class="event-page">
+        <div class="event-header">
+            <div class="event-header__back">
+                <a href="/index.html" class="button button--outline button--small">← Назад</a>
+            </div>
+            <h1 class="event-header__title" id="eventTitle">Загрузка...</h1>
+            <div class="event-header__meta">
+                <span id="eventDate"></span>
+                <span id="eventRoom"></span>
+                <span class="event-header__status" id="eventStatus"></span>
+            </div>
+        </div>
+
+        <div class="event-details">
+            <div class="card">
+                <div class="card__body">
+                    <div class="event-info__section">
+                        <span class="event-info__label">Игра</span>
+                        <div class="event-info__value" id="eventGame"></div>
+                    </div>
+                    <div class="event-info__section">
+                        <span class="event-info__label">Дата начала</span>
+                        <div class="event-info__value" id="eventStartDate"></div>
+                    </div>
+                    <div class="event-info__section">
+                        <span class="event-info__label">Дата окончания</span>
+                        <div class="event-info__value" id="eventEndDate"></div>
+                    </div>
+                    <div class="event-info__section">
+                        <span class="event-info__label">Доступно мест</span>
+                        <div class="event-info__value" id="eventSeats"></div>
+                    </div>
+                    <div class="event-info__section">
+                        <span class="event-info__label">Помещение</span>
+                        <div class="event-info__value" id="eventRoomName"></div>
+                    </div>
+                    <div class="event-info__section">
+                        <span class="event-info__label">Возрастные ограничения</span>
+                        <div class="event-info__value" id="eventAgeLimit"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card__body">
+                    <h3 class="card__title">Действия</h3>
+                    <div class="event-actions" id="eventActions">
+                        <!-- Действия будут добавлены динамически -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="registrationsCard" style="display: none;">
+            <div class="card__header">
+                <h3 class="card__title">Регистрации</h3>
+            </div>
+            <div class="card__body">
+                <div class="registrations-list" id="registrationsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно регистрации -->
+    <div class="modal" id="registrationModal">
+        <div class="modal__content">
+            <div class="modal__header">
+                <h3 class="modal__title">Регистрация на мероприятие</h3>
+                <button class="modal__close" onclick="closeRegistrationModal()">&times;</button>
+            </div>
+            <div class="modal__body">
+                <div class="input__field">
+                    <label class="input__label" for="registrationSeats">Количество мест</label>
+                    <input type="number" class="input" id="registrationSeats" min="1" value="1">
+                </div>
+            </div>
+            <div class="modal__footer">
+                <button class="button button--outline" onclick="closeRegistrationModal()">Отмена</button>
+                <button class="button" onclick="submitRegistration()">Зарегистрироваться</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/header.js"></script>
+    <script>
+        let currentEvent = null;
+        let currentEventId = null;
+
+        async function loadEvent() {
+            const urlParams = new URLSearchParams(window.location.search);
+            currentEventId = urlParams.get('id');
+
+            if (!currentEventId) {
+                window.location.href = '/index.html';
+                return;
+            }
+
+            try {
+                currentEvent = await api.getEvent(currentEventId);
+                await renderEvent();
+                await loadRegistrations();
+            } catch (error) {
+                console.error('Error loading event:', error);
+                alert('Ошибка загрузки мероприятия');
+                window.location.href = '/index.html';
+            }
+        }
+
+        async function renderEvent() {
+            if (!currentEvent) return;
+
+            document.getElementById('eventTitle').textContent =
+                `Мероприятие #${currentEvent.eventId.substring(0, 8)}`;
+
+            document.getElementById('eventDate').textContent =
+                formatDate(currentEvent.startDate);
+
+            document.getElementById('eventRoom').textContent =
+                `Помещение #${currentEvent.roomId}`;
+
+            let game = null;
+            let room = null;
+
+            try {
+                [game, room] = await Promise.all([
+                    api.getGame(currentEvent.gameId).catch(() => null),
+                    api.getRoom(currentEvent.roomId).catch(() => null)
+                ]);
+            } catch (e) {
+                console.error(e);
+            }
+
+            // Игра
+            document.getElementById('eventGame').textContent =
+                game ? game.title : `Игра #${currentEvent.gameId.substring(0, 8)}`;
+
+            // Возрастное ограничение (из game)
+            document.getElementById('eventAgeLimit').textContent =
+                game && game.ageLimit
+                    ? `${game.ageLimit}+`
+                    : 'Без ограничений';
+
+            // Помещение
+            document.getElementById('eventRoomName').textContent =
+                room ? room.name : `Помещение #${currentEvent.roomId}`;
+
+            // Даты
+            document.getElementById('eventStartDate').textContent =
+                formatDate(currentEvent.startDate);
+
+            document.getElementById('eventEndDate').textContent =
+                formatDate(currentEvent.endDate);
+
+            // Места
+            document.getElementById('eventSeats').textContent =
+                `${currentEvent.availableSeats} мест`;
+
+            // Статус
+            const statusEl = document.getElementById('eventStatus');
+            statusEl.textContent = getStatusText(currentEvent.status);
+            statusEl.className =
+                `event-header__status event-header__status--${currentEvent.status.toLowerCase()}`;
+
+            renderActions();
+        }
+
+        function renderActions() {
+            const actionsEl = document.getElementById('eventActions');
+            const isAuthenticated = authManager.isAuthenticated();
+            const isAdmin = authManager.isAdmin();
+            const isCreator = currentEvent?.createdBy === authManager.getCurrentUser()?.userId;
+
+            actionsEl.innerHTML = '';
+
+            if (isAuthenticated && currentEvent.status === 'OPEN') {
+                actionsEl.innerHTML += `
+                    <button class="button" onclick="openRegistrationModal()">Зарегистрироваться</button>
+                `;
+            }
+
+            if (isAuthenticated && (isAdmin || isCreator)) {
+                actionsEl.innerHTML += `
+                    <button class="button button--secondary" onclick="editEvent()">Редактировать</button>
+                    <button class="button button--danger" onclick="deleteEvent()">Удалить</button>
+                `;
+            }
+
+            if (!isAuthenticated) {
+                actionsEl.innerHTML = '<p>Войдите, чтобы зарегистрироваться на мероприятие</p>';
+            }
+        }
+
+        async function loadRegistrations() {
+            if (!authManager.isAuthenticated()) return;
+
+            const isAdmin = authManager.isAdmin();
+            const isCreator = currentEvent?.createdBy === authManager.getCurrentUser()?.userId;
+
+            if (isAdmin || isCreator) {
+                try {
+                    const registrations = await api.getEventRegistrations(currentEventId);
+                    const listEl = document.getElementById('registrationsList');
+                    const cardEl = document.getElementById('registrationsCard');
+
+                    if (registrations.length > 0) {
+                        cardEl.style.display = 'block';
+                        listEl.innerHTML = registrations.map(reg => `
+                            <div class="registrations-list__item">
+                                <div>
+                                    <strong>ID:</strong> ${reg.userId.substring(0, 8)}...
+                                    <strong>Пользователь:</strong> ${reg.fullName}
+                                    <br>
+                                    <small>Мест: ${reg.seatsReserve}</small>
+                                </div>
+                                <div>${formatDate(reg.registeredAt)}</div>
+                            </div>
+                        `).join('');
+                    }
+                } catch (error) {
+                    console.error('Error loading registrations:', error);
+                }
+            }
+        }
+
+        function openRegistrationModal() {
+            document.getElementById('registrationModal').classList.add('modal--open');
+        }
+
+        function closeRegistrationModal() {
+            document.getElementById('registrationModal').classList.remove('modal--open');
+        }
+
+        async function submitRegistration() {
+            const seats = parseInt(document.getElementById('registrationSeats').value);
+            if (!seats || seats < 1) {
+                alert('Введите корректное количество мест');
+                return;
+            }
+
+            try {
+                await api.registerForEvent(currentEventId, { seatsReserve: seats });
+                alert('Регистрация успешна!');
+                closeRegistrationModal();
+                await loadEvent();
+            } catch (error) {
+                alert(error.message || 'Ошибка регистрации');
+            }
+        }
+
+        async function deleteEvent() {
+            if (!confirm('Вы уверены, что хотите удалить это мероприятие?')) return;
+
+            try {
+                await api.deleteEvent(currentEventId);
+                alert('Мероприятие удалено');
+                window.location.href = '/index.html';
+            } catch (error) {
+                alert(error.message || 'Ошибка удаления');
+            }
+        }
+
+        function editEvent() {
+            window.location.href = `/admin.html?page=events&edit=${currentEventId}`;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('ru-RU', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'OPEN': 'Открыто',
+                'CLOSED': 'Закрыто',
+                'CANCELLED': 'Отменено'
+            };
+            return statusMap[status] || status;
+        }
+
+        document.getElementById('registrationModal')?.addEventListener('click', (e) => {
+            if (e.target.id === 'registrationModal') {
+                closeRegistrationModal();
+            }
+        });
+
+        loadEvent();
+    </script>
+</body>
+</html>
+
